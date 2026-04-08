@@ -24,6 +24,8 @@ export type HistoryItem = {
   iconTone: 'ai' | 'doc' | 'db';
   targetView: PageView;
   disabled?: boolean;
+  chatMode?: string;
+  appCode?: string;
 };
 
 export type HomeFeatureCard = {
@@ -31,6 +33,14 @@ export type HomeFeatureCard = {
   title: string;
   description: string;
   targetView: PageView;
+};
+
+export type SceneResponse = {
+  chat_scene: string;
+  param_title: string;
+  scene_describe: string;
+  scene_name: string;
+  show_disable: boolean;
 };
 
 export type AppTab = {
@@ -45,6 +55,30 @@ export type AppCard = {
   language: string;
   type: string;
   updatedAt: string;
+  chatScene?: string;
+  appCode?: string;
+  teamMode?: string;
+  isCollected?: boolean;
+  published?: boolean;
+};
+
+export type AppListItem = {
+  app_code: string;
+  app_name: string;
+  app_describe: string;
+  language?: 'en' | 'zh' | string;
+  team_mode?: string;
+  team_context?: Record<string, unknown>;
+  is_collected?: string | boolean;
+  updated_at?: string;
+  published?: string | boolean;
+};
+
+export type AppListResponse = {
+  app_list: AppListItem[];
+  current_page: number;
+  total_count: number;
+  total_page: number;
 };
 
 export type KnowledgeBaseCard = {
@@ -190,6 +224,48 @@ export type KnowledgeSpaceItem = {
   domain_type?: string;
 };
 
+export type KnowledgeDocumentItem = {
+  id: number;
+  doc_name: string;
+  doc_type: string;
+  content?: string;
+  source?: string;
+  chunk_size?: string | number;
+  status?: string;
+  last_sync?: string;
+  gmt_created?: string;
+  gmt_modified?: string;
+  result?: string;
+  questions?: string[];
+};
+
+export type KnowledgeDocumentList = {
+  data: KnowledgeDocumentItem[];
+  page: number;
+  total: number;
+};
+
+export type DatasourceItem = {
+  id?: string | number;
+  type?: string;
+  db_name?: string;
+  description?: string;
+  params?: Record<string, unknown>;
+  gmt_created?: string;
+  gmt_modified?: string;
+};
+
+export type ChatResultRow = Record<string, unknown> & {
+  key: string;
+};
+
+export type ParsedChatResult = {
+  summary: string;
+  sql?: string;
+  rows: ChatResultRow[];
+  raw: string;
+};
+
 export type UploadExcelPayload = {
   conv_uid: string;
   chat_mode: string;
@@ -200,6 +276,8 @@ export type UploadExcelPayload = {
   sys_code?: string;
   files: File[];
 };
+
+export type UploadResourcePayload = UploadExcelPayload;
 
 export type V1ChatPayload = {
   conv_uid: string;
@@ -226,4 +304,21 @@ export type V2ChatPayload = {
   user_name?: string;
   sys_code?: string;
   incremental?: boolean;
+};
+
+export type ChatCompletionMessage = {
+  role?: string;
+  content?: string | null;
+};
+
+export type ChatCompletionChoice = {
+  index?: number;
+  message?: ChatCompletionMessage;
+  finish_reason?: string | null;
+};
+
+export type ChatCompletionResponse = {
+  id?: string;
+  model?: string;
+  choices?: ChatCompletionChoice[];
 };
