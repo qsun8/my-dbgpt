@@ -12,11 +12,20 @@ import { defaultView, sidebarNavItems } from './mock/chat';
 import { dbgptApi } from './services/dbgpt';
 import type { DialogueListItem, HistoryItem, PageView, SidebarNavItem } from './types/chat';
 
+type HistoryUpdatePayload = {
+  conversationId?: string;
+  view?: PageView;
+};
+
 const currentView = ref<PageView>(defaultView);
 const activeHistoryId = ref('');
 const historyItems = ref<HistoryItem[]>([]);
 const historyLoading = ref(false);
 const historyError = ref('');
+
+const selectedHistory = computed(() => {
+  return historyItems.value.find((item) => item.id === activeHistoryId.value) ?? null;
+});
 
 const navItems = [
   { ...sidebarNavItems[0], icon: MessageOutlined },
@@ -122,6 +131,8 @@ const loadDialogues = async () => {
         title: getDialogueTitle(item),
         iconTone: mapDialogueToTone(item.chat_mode),
         targetView: mapDialogueToView(item.chat_mode),
+        chatMode: item.chat_mode,
+        appCode: item.app_code,
       }));
 
     if (activeHistoryId.value && !historyItems.value.some((item) => item.id === activeHistoryId.value)) {
@@ -165,6 +176,18 @@ const navigate = (view: PageView) => {
   currentView.value = view;
 };
 
+const handleHistoryUpdated = async (payload?: HistoryUpdatePayload) => {
+  if (payload?.view) {
+    currentView.value = payload.view;
+  }
+
+  if (payload?.conversationId) {
+    activeHistoryId.value = payload.conversationId;
+  }
+
+  await loadDialogues();
+};
+
 onMounted(() => {
   void loadDialogues();
 });
@@ -183,6 +206,14 @@ onMounted(() => {
       @select-nav="selectNav"
       @start-new="startNew"
     />
-    <ChatWorkspace :view="currentView" @navigate="navigate" />
+    <ChatWorkspace
+      :view="currentView"
+      :conversation-id="activeHistoryId"
+      :history-chat-mode="selectedHistory?.chatMode"
+      :history-app-code="selectedHistory?.appCode"
+      :history-title="selectedHistory?.title"
+      @navigate="navigate"
+      @history-updated="handleHistoryUpdated"
+    />
   </main>
 </template>
